@@ -5,7 +5,7 @@
 Run the `luligu/matterbridge:chip-test` docker image:
 
 - frontend on port 8585
-- plugin mapped to .
+- plugin copied to ~/Matterbridge/
 - container test logs directory mapped on ./temp directory
 
 ```shell
