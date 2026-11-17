@@ -12,8 +12,7 @@
     "root.parts.Matterbridge.parts.outlet1.onOff.*",
     "root.parts.Matterbridge.parts.outlet1.scenesManagement.*"
   ],
-  "yamlTests": [],
-  "phytonTests": [
+  "tests": [
     {
       "name": "Generic device basic composition",
       "test": "TC_DeviceBasicComposition.py"
