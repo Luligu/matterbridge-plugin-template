@@ -1,4 +1,4 @@
-## Shared agent instructions for Matterbridge plugins
+## Shared agent instructions for Matterbridge plugins (v.1.0.0)
 
 This repository supplies shared guidance through [AGENTS.md](./AGENTS.md) and [.agents/](./.agents/), the **single source of truth** for agent instructions, rules, and skills. Edit the shared guidance there; the instruction and skill wrappers under `.github/` and `.claude/` point back to it. Those folders also contain other configuration, workflows, and metadata; `.codex/` and `.antigravity/` contain tool-specific configuration. See [.agents/README.md](./.agents/README.md) for the full layout.
 
@@ -52,7 +52,7 @@ The testing pointers for both Claude Code and Copilot cover `**/*.test.ts`, `**/
 | `.claude/rules/chip-tests/chip-tests.instructions.md`           | CHIP harness guide — scoped to the CHIP files listed below   |
 | `.claude/skills/verify-agent-context/SKILL.md`                  | Skill invocable as `/verify-agent-context`                   |
 
-The CHIP pointers for both Claude Code and Copilot cover `chipTests.json`, `chipTests.md`, `chipTests.log`, `chipTestsSummary.log`, `scripts/run-chip-tests.mjs`, and `.github/workflows/chip-tests.yml`.
+The CHIP pointers for both Claude Code and Copilot cover `chipTests.json`, `chipTests.md`, `chipTests.log`, `chipTestsSummary.log`, `scripts/run-chip-test.mjs`, and `.github/workflows/chip-tests.yml`.
 
 ### Codex instructions
 
