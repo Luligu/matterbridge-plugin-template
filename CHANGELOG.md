@@ -55,6 +55,8 @@ If you like this project and find it useful, please consider giving it a star on
 - [config]: Update `SHARED-AGENTS.md` to v.1.0.0.
 - [styleguide]: Update `STYLEGUIDE.md` to v.1.1.1.
 - [scripts]: Add `scripts/run-chip-test.mjs`.
+- [package]: Upgrade package.
+- [scripts]: Remove `scripts/run-chip-tests.mjs`.
 
 <a href="https://www.buymeacoffee.com/luligugithub"><img src="https://matterbridge.io/assets/bmc-button.svg" alt="Buy me a coffee" width="80"></a>
 
