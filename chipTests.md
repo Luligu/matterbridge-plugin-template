@@ -9,7 +9,7 @@ Run the `luligu/matterbridge:chip-test` docker image:
 - container test logs directory mapped on ./temp directory
 
 ```shell
-node scripts/run-chip-test.mjs --start
+node scripts/run-chip-test.mjs --start --plugin
 ```
 
 ### Run all configured tests inside the container
