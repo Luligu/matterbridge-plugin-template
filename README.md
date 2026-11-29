@@ -26,8 +26,8 @@ If you like this project and find it useful, please consider giving it a star on
 
 <a href="https://www.buymeacoffee.com/luligugithub"><img src="https://matterbridge.io/assets/bmc-button.svg" alt="Buy me a coffee" width="120"></a>
 
-> ## Periodical Updates
->
+---
+
 > Keeping your plugin repository aligned with the latest template is important for security, CI reliability, and developer experience. See the Periodical Updates section in the [README](README.md#periodical-updates) for guidance on what to periodically copy/update (e.g., `.devcontainer`, workflows, and tooling configs).
 
 ## Features
@@ -97,6 +97,8 @@ If your plugin repository was created from this template, it’s a good habit to
 - Helper scripts under `scripts/` (release/version/CHIP automation)
 
 Tip: prefer copying and adapting these files rather than rewriting them from scratch—staying close to the template makes future updates faster and less error-prone.
+
+The tasks `Update` and `Upgrade` will help you keep your plugin repository in sync with the latest template changes, ensuring that shared configurations, tooling, and agent instructions are up to date.
 
 ## Using the Dev Container
 
