@@ -186,6 +186,10 @@ export default function App() {
     });
   }, []);
 
+  // The plugin API only returns the selected devices, so only their cards are shown
+  const showOutlet = (!deviceId || deviceId === 'outlet1') && devices?.outlet !== undefined;
+  const showThermostat = (!deviceId || deviceId === 'thermo1') && devices?.thermostat !== undefined;
+
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
@@ -193,8 +197,9 @@ export default function App() {
         <Header preference={preference} onToggleTheme={toggleTheme} />
         {error && <Typography color="error">Cannot load the device states: {error}</Typography>}
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
-          {(!deviceId || deviceId === 'outlet1') && <OutletCard outlet={devices?.outlet} />}
-          {(!deviceId || deviceId === 'thermo1') && <ThermostatCard thermostat={devices?.thermostat} />}
+          {showOutlet && <OutletCard outlet={devices?.outlet} />}
+          {showThermostat && <ThermostatCard thermostat={devices?.thermostat} />}
+          {devices !== null && !showOutlet && !showThermostat && <Typography>No devices selected</Typography>}
         </Box>
       </Container>
     </ThemeProvider>

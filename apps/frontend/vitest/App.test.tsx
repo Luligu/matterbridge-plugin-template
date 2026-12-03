@@ -117,8 +117,11 @@ describe('App', () => {
     expect(container.textContent).toContain('Cooling setpoint: —');
   });
 
-  it('should render dashes when the device states are missing', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({})));
+  it('should render dashes when the device states are unavailable', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(jsonResponse({ outlet: { onOff: null }, thermostat: { systemMode: null, occupiedHeatingSetpoint: null, occupiedCoolingSetpoint: null } })),
+    );
 
     await act(async () => root.render(<App />));
 
@@ -126,6 +129,26 @@ describe('App', () => {
     expect(container.textContent).toContain('Off wait time: —');
     expect(chipLabels()).toEqual(['—', '—']);
     expect(container.textContent).toContain('Heating setpoint: —');
+  });
+
+  it('should show a no devices message when no devices are selected', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({})));
+
+    await act(async () => root.render(<App />));
+
+    expect(container.textContent).toContain('No devices selected');
+    expect(container.textContent).not.toContain('Outlet');
+    expect(container.textContent).not.toContain('Thermostat');
+  });
+
+  it('should show only the cards of the selected devices', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ outlet: { onOff: true } })));
+
+    await act(async () => root.render(<App />));
+
+    expect(container.textContent).toContain('Outlet');
+    expect(container.textContent).not.toContain('Thermostat');
+    expect(container.textContent).not.toContain('No devices selected');
   });
 
   it('should default to auto when no theme preference is stored', async () => {
@@ -186,7 +209,7 @@ describe('App', () => {
 
   it('should show only the outlet card when opened with the outlet device query', async () => {
     window.history.replaceState({}, '', '/?device=outlet1');
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({})));
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ outlet: { onOff: true }, thermostat: { systemMode: 1 } })));
 
     await act(async () => root.render(<App />));
     window.history.replaceState({}, '', '/');
@@ -197,13 +220,25 @@ describe('App', () => {
 
   it('should show only the thermostat card when opened with the thermostat device query', async () => {
     window.history.replaceState({}, '', '/?device=thermo1');
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({})));
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ outlet: { onOff: true }, thermostat: { systemMode: 1 } })));
 
     await act(async () => root.render(<App />));
     window.history.replaceState({}, '', '/');
 
     expect(container.textContent).toContain('Thermostat');
     expect(container.textContent).not.toContain('Outlet');
+  });
+
+  it('should show a no devices message when the queried device is not selected', async () => {
+    window.history.replaceState({}, '', '/?device=outlet1');
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ thermostat: { systemMode: 1 } })));
+
+    await act(async () => root.render(<App />));
+    window.history.replaceState({}, '', '/');
+
+    expect(container.textContent).toContain('No devices selected');
+    expect(container.textContent).not.toContain('Outlet');
+    expect(container.textContent).not.toContain('Thermostat');
   });
 
   it('should show an error when the device states cannot be loaded', async () => {

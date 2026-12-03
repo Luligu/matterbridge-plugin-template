@@ -123,19 +123,23 @@ export class TemplatePlatform extends MatterbridgeDynamicPlatform {
     if (method === 'GET' && path === 'devices') {
       const outlet = this.getDeviceById('outlet1');
       const thermostat = this.getDeviceById('thermo1');
-      if (!outlet || !thermostat) return undefined;
-      return {
-        outlet: {
+      // Only the devices currently selected are returned, so the frontend shows just those (an empty object means no devices selected)
+      const states: Record<string, unknown> = {};
+      if (outlet) {
+        states.outlet = {
           onOff: outlet.getAttribute(OnOff, 'onOff'),
           onTime: outlet.getAttribute(OnOff, 'onTime'),
           offWaitTime: outlet.getAttribute(OnOff, 'offWaitTime'),
-        },
-        thermostat: {
+        };
+      }
+      if (thermostat) {
+        states.thermostat = {
           systemMode: thermostat.getAttribute(Thermostat, 'systemMode'),
           occupiedHeatingSetpoint: thermostat.getAttribute(Thermostat, 'occupiedHeatingSetpoint'),
           occupiedCoolingSetpoint: thermostat.getAttribute(Thermostat, 'occupiedCoolingSetpoint'),
-        },
-      };
+        };
+      }
+      return states;
     }
     return super.onFetch(method, path);
   }

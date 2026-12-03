@@ -111,7 +111,7 @@ describe('Matterbridge Plugin Template', () => {
 
   it('should return the device states from the frontend API', async () => {
     const notStarted = new TemplatePlatform(matterbridge, log, mockConfig);
-    expect(await notStarted.onFetch('GET', 'devices')).toBeUndefined();
+    expect(await notStarted.onFetch('GET', 'devices')).toEqual({});
     expect(await instance.onFetch('POST', 'devices')).toBeUndefined();
     expect(await instance.onFetch('GET', 'unknown')).toBeUndefined();
     // The endpoints are not initialized in the unit test environment, so only the response shape is checked.
@@ -120,6 +120,13 @@ describe('Matterbridge Plugin Template', () => {
     expect(states).toHaveProperty('outlet.onTime');
     expect(states).toHaveProperty('outlet.offWaitTime');
     expect(states).toHaveProperty('thermostat');
+    // Only the selected devices are returned: with the thermostat not available, only the outlet is sent
+    const outlet = instance.getDeviceById('outlet1');
+    const getDeviceByIdSpy = vi.spyOn(instance, 'getDeviceById').mockImplementation((id: string) => (id === 'outlet1' ? outlet : undefined));
+    const outletOnly = await instance.onFetch('GET', 'devices');
+    expect(outletOnly).toHaveProperty('outlet');
+    expect(outletOnly).not.toHaveProperty('thermostat');
+    getDeviceByIdSpy.mockRestore();
     expect(instance.getDeviceById('outlet1')?.configUrl).toBe('./plugins/matterbridge-plugin-template/?device=outlet1');
     expect(instance.getDeviceById('thermo1')?.configUrl).toBe('./plugins/matterbridge-plugin-template/?device=thermo1');
     expect(instance.getSelectDevice('SN123456')?.configUrl).toBe('./plugins/matterbridge-plugin-template/?device=outlet1');
