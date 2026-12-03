@@ -31,13 +31,15 @@ If you like this project and find it useful, please consider giving it a star on
 
 ---
 
-## [2.2.2] - Dev branch
+## [2.3.0] - Dev branch
 
 ### Added
 
 - [frontend]: Add the `apps/frontend` Vite / React frontend from the `mb-run` template.
 - [frontend]: Add the outlet and thermostat cards, and the `api/devices` route they read.
-- [frontend]: Add the auto, light and dark theme selector, defaulting to auto.
+- [frontend]: Add the auto, light and dark theme button, defaulting to auto.
+- [frontend]: Show only the selected devices, with a no devices selected message when none are selected.
+- [device]: Add the command and attribute subscribe handlers, as examples of how to use them.
 - [device]: Set the `configUrl` of the outlet and thermostat to open only their own card.
 
 ### Changed

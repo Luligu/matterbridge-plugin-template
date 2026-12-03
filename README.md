@@ -33,10 +33,12 @@ If you like this project and find it useful, please consider giving it a star on
 ## Features
 
 - **Dev Container support for instant development environment**.
-- Pre-configured TypeScript, TypeScript Native (tsgo), Oxlint, Oxfmt and Vitest.
+- Pre-configured TypeScript Native (tsgo), Oxlint, Oxfmt and Vitest.
 - Example project structure for Accessory and Dynamic platforms.
+- Plugin frontend (React / Vite) with a card for the outlet and one for the thermostat, each also opened from its device in the Matterbridge Devices table, and an auto, light or dark theme button.
 - Ready for customization for your own plugin.
 - The project has an already configured Vitest test unit (with 100% coverage) that you can expand while you add your own plugin logic.
+- The frontend also has a configured Vitest test unit (with 100% coverage).
 
 ## Available workflows
 
