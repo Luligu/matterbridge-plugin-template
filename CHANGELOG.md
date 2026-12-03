@@ -38,8 +38,8 @@ If you like this project and find it useful, please consider giving it a star on
 - [test]: Move the Vitest setup to the consolidated `matterbridge/test-utils/vitest` helpers.
 - [package]: Bump `node-ansi-logger` to v.3.3.3.
 - [package]: Bump `node-persist-manager` to v.2.1.3.
-- [package]: Bump `oxfmt` to v.0.80.0.
-- [package]: Bump `oxlint` to v.1.95.0.
+- [package]: Bump `oxfmt` to v.0.81.0.
+- [package]: Bump `oxlint` to v.1.96.0.
 - [package]: Bump `oxlint-tsgolint` to v.7.0.2009.
 - [agents]: Update `.agents/rules/chip-tests.instructions.md`, `.claude/rules/chip-tests/chip-tests.instructions.md` and `.github/instructions/chip-tests/chip-tests.instructions.md` to v.1.0.1.
 - [agents]: Update `.antigravity/settings.json` to v.1.0.6.
