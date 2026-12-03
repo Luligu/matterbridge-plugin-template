@@ -73,6 +73,7 @@
     "git": true,
     "version": true,
     "publish": true,
+    "workflow": "dev",
     "frontend": true,
     "chip": true,
     "coverage": {

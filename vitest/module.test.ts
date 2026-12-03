@@ -77,7 +77,7 @@ describe('Matterbridge Plugin Template', () => {
 
   it('should throw an error if matterbridge is not the required version', () => {
     expect(() => new TemplatePlatform({ ...matterbridge, matterbridgeVersion: '2.0.0' }, log, mockConfig)).toThrow(
-      'This plugin requires Matterbridge version >= "3.11.0". Please update Matterbridge from 2.0.0 to the latest version in the frontend.',
+      'This plugin requires Matterbridge version >= "3.11.6". Please update Matterbridge from 2.0.0 to the latest version in the frontend.',
     );
   });
 

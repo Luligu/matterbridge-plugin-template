@@ -39,6 +39,8 @@ If you like this project and find it useful, please consider giving it a star on
 
 ### Changed
 
+- [matterbridge]: Require Matterbridge v.3.11.6 in the plugin version check.
+- [workflow]: Set `automator.workflow` to `dev`, so the publish workflows build against the matterbridge `dev` branch.
 - [test]: Move the Vitest setup to the consolidated `matterbridge/test-utils/vitest` helpers.
 - [package]: Bump `node-ansi-logger` to v.3.3.3.
 - [package]: Bump `node-persist-manager` to v.2.1.3.

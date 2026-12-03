@@ -53,13 +53,14 @@ export class TemplatePlatform extends MatterbridgeDynamicPlatform {
     super(matterbridge, log, config);
 
     // Verify that Matterbridge is the correct version
-    if (typeof this.verifyMatterbridgeVersion !== 'function' || !this.verifyMatterbridgeVersion('3.11.0')) {
+    if (typeof this.verifyMatterbridgeVersion !== 'function' || !this.verifyMatterbridgeVersion('3.11.6')) {
       throw new Error(
-        `This plugin requires Matterbridge version >= "3.11.0". Please update Matterbridge from ${this.matterbridge.matterbridgeVersion} to the latest version in the frontend.`,
+        `This plugin requires Matterbridge version >= "3.11.6". Please update Matterbridge from ${this.matterbridge.matterbridgeVersion} to the latest version in the frontend.`,
       );
     }
 
     this.log.info(`Initializing platform ${this.config.name}...`);
+
     // You can initialize your platform here, like setting up initial state or loading configurations.
 
     this.log.info(`Platform ${this.config.name} initialized successfully`);
@@ -124,6 +125,7 @@ export class TemplatePlatform extends MatterbridgeDynamicPlatform {
 
   private async discoverDevices(): Promise<void> {
     this.log.info('Discovering devices...');
+
     // Implement device discovery logic here.
     // For example, you might fetch devices from an API.
     // and register them with the Matterbridge instance.
