@@ -119,10 +119,13 @@ describe('Matterbridge Plugin Template', () => {
 
         await device.invokeBehaviorCommand(OnOff, 'on');
         await device.invokeBehaviorCommand(OnOff, 'off');
-        expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Command on executed on cluster onOff');
-        expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Command off executed on cluster onOff');
+        expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Command on executed on cluster onOff with onOff true');
+        expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Command off executed on cluster onOff with onOff false');
       }
       if (device.hasClusterServer(Thermostat)) {
+        await device.invokeBehaviorCommand(Thermostat, 'setpointRaiseLower', { mode: Thermostat.SetpointRaiseLowerMode.Both, amount: 10 });
+        expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, expect.stringContaining('Command setpointRaiseLower executed on cluster thermostat with systemMode '));
+
         const offlineContext = { fabric: undefined } as ActionContext;
         device.eventsOf('thermostat').systemMode$Changed?.emit(Thermostat.SystemMode.Off, Thermostat.SystemMode.Auto, offlineContext);
         device.eventsOf('thermostat').occupiedCoolingSetpoint$Changed?.emit(27, 25, offlineContext);

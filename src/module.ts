@@ -147,11 +147,11 @@ export class TemplatePlatform extends MatterbridgeDynamicPlatform {
       })
       .subscribeCommand(OnOff, 'on', (data) => {
         // This is called after the command has been validated and state updates have been applied. You can use this to react to the command execution.
-        outlet.log.info(`Command ${data.command} executed on cluster ${data.cluster}`);
+        outlet.log.info(`Command ${data.command} executed on cluster ${data.cluster} with onOff ${data.attributes.onOff}`);
       })
       .subscribeCommand(OnOff, 'off', (data) => {
         // This is called after the command has been validated and state updates have been applied. You can use this to react to the command execution.
-        outlet.log.info(`Command ${data.command} executed on cluster ${data.cluster}`);
+        outlet.log.info(`Command ${data.command} executed on cluster ${data.cluster} with onOff ${data.attributes.onOff}`);
       });
 
     // Set the selectDevice for the outlet we created. This is used to link the device with the select in the frontend.
@@ -189,6 +189,11 @@ export class TemplatePlatform extends MatterbridgeDynamicPlatform {
       })
       .subscribeAttribute(Thermostat, 'occupiedHeatingSetpoint', (newValue: number, oldValue: number, context: ActionContext) => {
         thermo.log.info(`Attribute occupiedHeatingSetpoint changed ${context.fabric === undefined ? 'offline' : 'online'} from ${oldValue} to ${newValue}`);
+      })
+      .subscribeCommand(Thermostat, 'setpointRaiseLower', (data) => {
+        thermo.log.info(
+          `Command ${data.command} executed on cluster ${data.cluster} with systemMode ${data.attributes.systemMode}, occupiedHeatingSetpoint ${data.attributes.occupiedHeatingSetpoint} and occupiedCoolingSetpoint ${data.attributes.occupiedCoolingSetpoint}`,
+        );
       });
 
     // Set the selectDevice for the thermostat we created. This is used to link the device with the select in the frontend.
