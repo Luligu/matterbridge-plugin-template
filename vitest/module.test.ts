@@ -109,18 +109,35 @@ describe('Matterbridge Plugin Template', () => {
     expect(instance.getDevices()).toHaveLength(2);
   });
 
+  it('should return the device states from the frontend API', async () => {
+    const notStarted = new TemplatePlatform(matterbridge, log, mockConfig);
+    expect(await notStarted.onFetch('GET', 'devices')).toBeUndefined();
+    expect(await instance.onFetch('POST', 'devices')).toBeUndefined();
+    expect(await instance.onFetch('GET', 'unknown')).toBeUndefined();
+    // The endpoints are not initialized in the unit test environment, so only the response shape is checked.
+    const states = await instance.onFetch('GET', 'devices');
+    expect(states).toHaveProperty('outlet.onOff');
+    expect(states).toHaveProperty('outlet.onTime');
+    expect(states).toHaveProperty('outlet.offWaitTime');
+    expect(states).toHaveProperty('thermostat');
+    expect(instance.getDeviceById('outlet1')?.configUrl).toBe('./plugins/matterbridge-plugin-template/?device=outlet1');
+    expect(instance.getDeviceById('thermo1')?.configUrl).toBe('./plugins/matterbridge-plugin-template/?device=thermo1');
+    expect(instance.getSelectDevice('SN123456')?.configUrl).toBe('./plugins/matterbridge-plugin-template/?device=outlet1');
+    expect(instance.getSelectDevice('SN654321')?.configUrl).toBe('./plugins/matterbridge-plugin-template/?device=thermo1');
+  });
+
   it('should call the command subscribe handlers', async () => {
     for (const device of instance.getDevices()) {
       if (device.hasClusterServer(OnOff)) {
-        await device.executeCommandHandler('on', {}, 'onOff', { onOff: false } as any, device);
-        await device.executeCommandHandler('off', {}, 'onOff', { onOff: true } as any, device);
-        expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Command on called on cluster onOff with onOff false');
-        expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Command off called on cluster onOff with onOff true');
+        await device.executeCommandHandler('on', {}, 'onOff', { onOff: false, onTime: 0, offWaitTime: 0 } as any, device);
+        await device.executeCommandHandler('off', {}, 'onOff', { onOff: true, onTime: 10, offWaitTime: 20 } as any, device);
+        expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Command on called on cluster onOff with onOff false, onTime 0 and offWaitTime 0');
+        expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Command off called on cluster onOff with onOff true, onTime 10 and offWaitTime 20');
 
         await device.invokeBehaviorCommand(OnOff, 'on');
         await device.invokeBehaviorCommand(OnOff, 'off');
-        expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Command on executed on cluster onOff with onOff true');
-        expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Command off executed on cluster onOff with onOff false');
+        expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, expect.stringContaining('Command on executed on cluster onOff with onOff true, onTime '));
+        expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, expect.stringContaining('Command off executed on cluster onOff with onOff false, onTime '));
       }
       if (device.hasClusterServer(Thermostat)) {
         await device.executeCommandHandler(

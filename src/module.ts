@@ -112,6 +112,34 @@ export class TemplatePlatform extends MatterbridgeDynamicPlatform {
     // Change here the logger level of the api you use or of your devices
   }
 
+  /**
+   * Plugin frontend REST API: GET api/devices returns the current state of the outlet and the thermostat.
+   *
+   * @param {string} method - The HTTP method of the request.
+   * @param {string} [path] - The API path after api/.
+   * @returns {Promise<unknown>} The device states, or undefined when the devices are not registered yet.
+   */
+  override async onFetch(method: string, path?: string): Promise<unknown> {
+    if (method === 'GET' && path === 'devices') {
+      const outlet = this.getDeviceById('outlet1');
+      const thermostat = this.getDeviceById('thermo1');
+      if (!outlet || !thermostat) return undefined;
+      return {
+        outlet: {
+          onOff: outlet.getAttribute(OnOff, 'onOff'),
+          onTime: outlet.getAttribute(OnOff, 'onTime'),
+          offWaitTime: outlet.getAttribute(OnOff, 'offWaitTime'),
+        },
+        thermostat: {
+          systemMode: thermostat.getAttribute(Thermostat, 'systemMode'),
+          occupiedHeatingSetpoint: thermostat.getAttribute(Thermostat, 'occupiedHeatingSetpoint'),
+          occupiedCoolingSetpoint: thermostat.getAttribute(Thermostat, 'occupiedCoolingSetpoint'),
+        },
+      };
+    }
+    return super.onFetch(method, path);
+  }
+
   override async onShutdown(reason?: string): Promise<void> {
     // Always call super.onShutdown(reason)
     await super.onShutdown(reason);
@@ -139,23 +167,34 @@ export class TemplatePlatform extends MatterbridgeDynamicPlatform {
       .addRequiredClusters() // This will add both server and client clusters that are required by the device.
       .addCommandHandler('on', (data) => {
         // This is called before any validation and state updates are applied. You can use this to intercept commands early.
-        outlet.log.info(`Command ${data.command} called on cluster ${data.cluster} with onOff ${data.attributes.onOff}`);
+        outlet.log.info(
+          `Command ${data.command} called on cluster ${data.cluster} with onOff ${data.attributes.onOff}, onTime ${data.attributes.onTime} and offWaitTime ${data.attributes.offWaitTime}`,
+        );
       })
       .addCommandHandler('off', (data) => {
         // This is called before any validation and state updates are applied. You can use this to intercept commands early.
-        outlet.log.info(`Command ${data.command} called on cluster ${data.cluster} with onOff ${data.attributes.onOff}`);
+        outlet.log.info(
+          `Command ${data.command} called on cluster ${data.cluster} with onOff ${data.attributes.onOff}, onTime ${data.attributes.onTime} and offWaitTime ${data.attributes.offWaitTime}`,
+        );
       })
       .subscribeCommand(OnOff, 'on', (data) => {
         // This is called after the command has been validated and state updates have been applied. You can use this to react to the command execution.
-        outlet.log.info(`Command ${data.command} executed on cluster ${data.cluster} with onOff ${data.attributes.onOff}`);
+        outlet.log.info(
+          `Command ${data.command} executed on cluster ${data.cluster} with onOff ${data.attributes.onOff}, onTime ${data.attributes.onTime} and offWaitTime ${data.attributes.offWaitTime}`,
+        );
       })
       .subscribeCommand(OnOff, 'off', (data) => {
         // This is called after the command has been validated and state updates have been applied. You can use this to react to the command execution.
-        outlet.log.info(`Command ${data.command} executed on cluster ${data.cluster} with onOff ${data.attributes.onOff}`);
+        outlet.log.info(
+          `Command ${data.command} executed on cluster ${data.cluster} with onOff ${data.attributes.onOff}, onTime ${data.attributes.onTime} and offWaitTime ${data.attributes.offWaitTime}`,
+        );
       });
 
+    // Set the configUrl of the outlet so the frontend shows the config icon and opens only the outlet card.
+    outlet.configUrl = `./plugins/${this.name}/?device=outlet1`;
+
     // Set the selectDevice for the outlet we created. This is used to link the device with the select in the frontend.
-    this.setSelectDevice('SN123456', 'Outlet');
+    this.setSelectDevice('SN123456', 'Outlet', `./plugins/${this.name}/?device=outlet1`);
 
     // Validate the device with the select before registering it.
     if (this.validateDevice(['Outlet', 'SN123456'])) {
@@ -202,8 +241,11 @@ export class TemplatePlatform extends MatterbridgeDynamicPlatform {
         thermo.log.info(`Attribute occupiedHeatingSetpoint changed ${context.fabric === undefined ? 'offline' : 'online'} from ${oldValue} to ${newValue}`);
       });
 
+    // Set the configUrl of the thermostat so the frontend shows the config icon and opens only the thermostat card.
+    thermo.configUrl = `./plugins/${this.name}/?device=thermo1`;
+
     // Set the selectDevice for the thermostat we created. This is used to link the device with the select in the frontend.
-    this.setSelectDevice('SN654321', 'Thermostat');
+    this.setSelectDevice('SN654321', 'Thermostat', `./plugins/${this.name}/?device=thermo1`);
 
     // Validate the device with the select before registering it.
     if (this.validateDevice(['Thermostat', 'SN654321'])) {
