@@ -10,6 +10,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from '../src/App.tsx';
 
+// Tell React that this is a test environment, so act(...) warnings are not logged
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+
 /**
  * Builds a JSON response for the mocked fetch.
  *
