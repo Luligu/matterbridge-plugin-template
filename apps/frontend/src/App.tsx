@@ -1,11 +1,12 @@
 import Brightness4Icon from '@mui/icons-material/Brightness4';
 import Brightness7Icon from '@mui/icons-material/Brightness7';
+import BrightnessAutoIcon from '@mui/icons-material/BrightnessAuto';
 import { Box, Card, CardContent, Chip, Container, CssBaseline, IconButton, Tooltip, Typography } from '@mui/material';
 import { ThemeProvider } from '@mui/material/styles';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import matterbridgeLogo from './assets/matterbridge.svg';
-import { createAppTheme, type ThemeMode } from './theme.ts';
+import { createAppTheme, DARK_QUERY, type ThemeMode, type ThemePreference } from './theme.ts';
 
 const THEME_MODE_KEY = 'themeMode';
 
@@ -48,25 +49,28 @@ function formatSeconds(value: number | null | undefined): string {
 }
 
 /**
- * Reads the initial theme mode from localStorage, falling back to the OS preference.
+ * Reads the saved theme preference from localStorage, defaulting to 'auto'.
  *
- * @returns {ThemeMode} The initial theme mode.
+ * @returns {ThemePreference} The saved or default theme preference.
  */
-function getInitialMode(): ThemeMode {
+function getStoredPreference(): ThemePreference {
   const stored = localStorage.getItem(THEME_MODE_KEY);
-  if (stored === 'light' || stored === 'dark') return stored;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return stored === 'auto' || stored === 'light' || stored === 'dark' ? stored : 'auto';
 }
 
+// The preference selected by each click on the theme button: auto, then light, then dark, then auto again
+const NEXT_PREFERENCE: Record<ThemePreference, ThemePreference> = { auto: 'light', light: 'dark', dark: 'auto' };
+
 /**
- * The common page header: plugin logo, title and the light/dark theme toggle.
+ * The common page header: plugin logo, title and the theme button (auto, light or dark).
  *
  * @param {object} props - The component props.
- * @param {ThemeMode} props.mode - The active theme mode, for the toggle icon and tooltip.
- * @param {() => void} props.onToggleMode - Handler that toggles between light and dark mode.
+ * @param {ThemePreference} props.preference - The active theme preference, for the button icon and tooltip.
+ * @param {() => void} props.onToggleTheme - Handler that selects the next theme preference.
  * @returns {JSX.Element} The rendered header.
  */
-function Header({ mode, onToggleMode }: { mode: ThemeMode; onToggleMode: () => void }) {
+function Header({ preference, onToggleTheme }: { preference: ThemePreference; onToggleTheme: () => void }) {
+  const icon = preference === 'auto' ? <BrightnessAutoIcon /> : preference === 'light' ? <Brightness7Icon /> : <Brightness4Icon />;
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, py: 4 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
@@ -75,9 +79,9 @@ function Header({ mode, onToggleMode }: { mode: ThemeMode; onToggleMode: () => v
           Matterbridge plugin template
         </Typography>
       </Box>
-      <Tooltip title={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
-        <IconButton onClick={onToggleMode} color="inherit" aria-label="toggle light/dark theme">
-          {mode === 'dark' ? <Brightness7Icon /> : <Brightness4Icon />}
+      <Tooltip title={`Theme: ${preference}. Switch to ${NEXT_PREFERENCE[preference]}`}>
+        <IconButton onClick={onToggleTheme} color="inherit" aria-label={`theme ${preference}`}>
+          {icon}
         </IconButton>
       </Tooltip>
     </Box>
@@ -140,7 +144,10 @@ function ThermostatCard({ thermostat }: { thermostat: DeviceStates['thermostat']
  * @returns {JSX.Element} The rendered page.
  */
 export default function App() {
-  const [mode, setMode] = useState<ThemeMode>(getInitialMode);
+  const [preference, setPreference] = useState<ThemePreference>(getStoredPreference);
+  const [systemDark, setSystemDark] = useState<boolean>(() => window.matchMedia(DARK_QUERY).matches);
+  // 'auto' follows the OS or browser color scheme, which is tracked below
+  const mode: ThemeMode = preference === 'auto' ? (systemDark ? 'dark' : 'light') : preference;
   const theme = useMemo(() => createAppTheme(mode), [mode]);
   // The device configUrl (./plugins/<name>/?device=<id>) opens the frontend with only that device card.
   const deviceId = new URLSearchParams(window.location.search).get('device');
@@ -163,9 +170,17 @@ export default function App() {
     return () => controller.abort();
   }, []);
 
-  const toggleMode = useCallback(() => {
-    setMode((prev) => {
-      const next: ThemeMode = prev === 'dark' ? 'light' : 'dark';
+  // Follow OS or browser color scheme changes (used only when the preference is 'auto')
+  useEffect(() => {
+    const query = window.matchMedia(DARK_QUERY);
+    const handleChange = (event: MediaQueryListEvent) => setSystemDark(event.matches);
+    query.addEventListener('change', handleChange);
+    return () => query.removeEventListener('change', handleChange);
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setPreference((prev) => {
+      const next = NEXT_PREFERENCE[prev];
       localStorage.setItem(THEME_MODE_KEY, next);
       return next;
     });
@@ -175,7 +190,7 @@ export default function App() {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <Container maxWidth="lg" sx={{ pb: 4 }}>
-        <Header mode={mode} onToggleMode={toggleMode} />
+        <Header preference={preference} onToggleTheme={toggleTheme} />
         {error && <Typography color="error">Cannot load the device states: {error}</Typography>}
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
           {(!deviceId || deviceId === 'outlet1') && <OutletCard outlet={devices?.outlet} />}

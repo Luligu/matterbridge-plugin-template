@@ -37,6 +37,7 @@ If you like this project and find it useful, please consider giving it a star on
 
 - [frontend]: Add the `apps/frontend` Vite / React frontend from the `mb-run` template.
 - [frontend]: Add the outlet and thermostat cards, and the `api/devices` route they read.
+- [frontend]: Add the auto, light and dark theme selector, defaulting to auto.
 - [device]: Set the `configUrl` of the outlet and thermostat to open only their own card.
 
 ### Changed

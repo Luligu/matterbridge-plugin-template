@@ -21,9 +21,43 @@ function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 }
 
+/**
+ * Mocks window.matchMedia for the dark color scheme query and keeps its change listeners.
+ *
+ * @param {boolean} matches - Whether the dark color scheme matches.
+ * @returns {{ emit: (matches: boolean) => void }} The helper to emit a color scheme change.
+ */
+function mockMatchMedia(matches: boolean): { emit: (matches: boolean) => void } {
+  const listeners: ((event: { matches: boolean }) => void)[] = [];
+  window.matchMedia = vi.fn().mockReturnValue({
+    matches,
+    addEventListener: vi.fn((_type: string, listener: (event: { matches: boolean }) => void) => listeners.push(listener)),
+    removeEventListener: vi.fn(),
+  });
+  return { emit: (next: boolean) => listeners.forEach((listener) => listener({ matches: next })) };
+}
+
 describe('App', () => {
   let container: HTMLDivElement;
   let root: Root;
+
+  /**
+   * Returns the active theme preference shown by the theme button (auto, light or dark).
+   *
+   * @returns {string | null | undefined} The preference from the button label.
+   */
+  const themePreference = (): string | null | undefined => container.querySelector('button[aria-label^="theme "]')?.getAttribute('aria-label')?.replace('theme ', '');
+
+  /**
+   * Clicks the theme button to select the next theme preference.
+   *
+   * @returns {Promise<void>} Resolves after the click is handled.
+   */
+  const clickTheme = async (): Promise<void> => {
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('button[aria-label^="theme "]')?.click();
+    });
+  };
 
   /**
    * Returns the text of every rendered chip, in DOM order (outlet first, then thermostat).
@@ -34,7 +68,7 @@ describe('App', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    window.matchMedia = vi.fn().mockReturnValue({ matches: false });
+    mockMatchMedia(false);
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -91,48 +125,60 @@ describe('App', () => {
     expect(container.textContent).toContain('Heating setpoint: —');
   });
 
-  it('should start from the OS dark preference when no mode is stored', async () => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: true });
+  it('should default to auto when no theme preference is stored', async () => {
+    mockMatchMedia(true);
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({})));
 
     await act(async () => root.render(<App />));
-    const toggle = container.querySelector<HTMLButtonElement>('button[aria-label="toggle light/dark theme"]');
-    await act(async () => {
-      toggle?.click();
-    });
 
-    expect(localStorage.getItem('themeMode')).toBe('light');
+    expect(themePreference()).toBe('auto');
+    expect(localStorage.getItem('themeMode')).toBeNull();
   });
 
-  it('should start from the stored theme mode', async () => {
-    localStorage.setItem('themeMode', 'dark');
+  it('should start from the stored theme preference', async () => {
+    localStorage.setItem('themeMode', 'light');
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({})));
 
     await act(async () => root.render(<App />));
-    const toggle = container.querySelector<HTMLButtonElement>('button[aria-label="toggle light/dark theme"]');
-    await act(async () => {
-      toggle?.click();
-    });
 
-    expect(localStorage.getItem('themeMode')).toBe('light');
+    expect(themePreference()).toBe('light');
   });
 
-  it('should toggle the light and dark theme and store the mode', async () => {
+  it('should ignore an unknown stored theme preference', async () => {
+    localStorage.setItem('themeMode', 'sepia');
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({})));
 
     await act(async () => root.render(<App />));
-    const toggle = container.querySelector<HTMLButtonElement>('button[aria-label="toggle light/dark theme"]');
-    expect(toggle).not.toBeNull();
 
-    await act(async () => {
-      toggle?.click();
-    });
+    expect(themePreference()).toBe('auto');
+  });
+
+  it('should cycle auto, light and dark and store each preference', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({})));
+
+    await act(async () => root.render(<App />));
+    await clickTheme();
+    expect(localStorage.getItem('themeMode')).toBe('light');
+    expect(themePreference()).toBe('light');
+
+    await clickTheme();
     expect(localStorage.getItem('themeMode')).toBe('dark');
+    expect(themePreference()).toBe('dark');
 
-    await act(async () => {
-      toggle?.click();
-    });
-    expect(localStorage.getItem('themeMode')).toBe('light');
+    await clickTheme();
+    expect(localStorage.getItem('themeMode')).toBe('auto');
+    expect(themePreference()).toBe('auto');
+  });
+
+  it('should follow OS color scheme changes while the preference is auto', async () => {
+    const media = mockMatchMedia(false);
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({})));
+
+    await act(async () => root.render(<App />));
+    const lightBackground = getComputedStyle(document.body).backgroundColor;
+    await act(async () => media.emit(true));
+
+    expect(getComputedStyle(document.body).backgroundColor).not.toBe(lightBackground);
   });
 
   it('should show only the outlet card when opened with the outlet device query', async () => {
