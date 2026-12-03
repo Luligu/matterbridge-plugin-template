@@ -12,68 +12,30 @@
  * Is not possible for timing reasons to create and destroy a Matter node each test to keep isolation.
  */
 
-import path from 'node:path';
-
-import type { MatterbridgeEndpoint, PlatformMatterbridge } from 'matterbridge';
-import { AnsiLogger, LogLevel } from 'matterbridge/logger';
+import type { PlatformMatterbridge } from 'matterbridge';
+import { LogLevel } from 'matterbridge/logger';
 import type { ActionContext } from 'matterbridge/matter';
-import { VendorId } from 'matterbridge/matter';
 import { OnOff, Thermostat } from 'matterbridge/matter/clusters';
+import {
+  addMatterbridge,
+  createServerNode,
+  createTestEnvironment,
+  destroyTestEnvironment,
+  flushServerNode,
+  getMatterbridge,
+  log,
+  loggerLogSpy,
+  setDebug,
+  setupTest,
+  startServerNode,
+  stopServerNode,
+} from 'matterbridge/test-utils/vitest';
 
-import { TemplatePlatform, type TemplatePlatformConfig } from '../src/module.js';
+import initializePlugin, { TemplatePlatform, type TemplatePlatformConfig } from '../src/module.js';
 
-const mockMatterbridge: PlatformMatterbridge = {
-  systemInformation: {
-    interfaceName: 'eth0',
-    macAddress: 'aa:bb:cc:dd:ee:ff',
-    ipv4Address: '192.168.1.1',
-    ipv6Address: 'fd78:cbf8:4939:746:a96:8277:346f:416e',
-    osRelease: 'x.y.z',
-    nodeVersion: '22.10.0',
-    hostname: 'matterbridge',
-    user: 'jest',
-    osType: 'Linux',
-    osPlatform: 'linux',
-    osArch: 'x64',
-    totalMemory: '0 B',
-    freeMemory: '0 B',
-    constrainedMemory: '0 B',
-    systemUptime: '0s',
-    processUptime: '0s',
-    cpuUsage: '0%',
-    processCpuUsage: '0%',
-    rss: '0 B',
-    heapTotal: '0 B',
-    heapUsed: '0 B',
-  },
-  uuid: '00000000-0000-0000-0000-000000000000',
-  rootDirectory: path.join('.cache', 'vitest', 'TemplatePlugin'),
-  homeDirectory: path.join('.cache', 'vitest', 'TemplatePlugin'),
-  matterbridgeDirectory: path.join('.cache', 'vitest', 'TemplatePlugin', '.matterbridge'),
-  matterbridgePluginDirectory: path.join('.cache', 'vitest', 'TemplatePlugin', 'Matterbridge'),
-  matterbridgeCertDirectory: path.join('.cache', 'vitest', 'TemplatePlugin', '.mattercert'),
-  globalModulesDirectory: path.join('.cache', 'vitest', 'TemplatePlugin', 'node_modules'),
-  matterbridgeVersion: '3.11.0',
-  matterbridgeLatestVersion: '3.11.0',
-  matterbridgeDevVersion: '3.11.0',
-  frontendVersion: '3.0.0',
-  bridgeMode: 'bridge',
-  restartMode: 'docker',
-  virtualMode: 'mounted_switch',
-  aggregatorVendorId: VendorId(0xfff1),
-  aggregatorVendorName: 'Matterbridge',
-  aggregatorProductId: 0x8000,
-  aggregatorProductName: 'Matterbridge Vitest Aggregator',
-};
-
-const mockLog = {
-  fatal: vi.fn((message: string, ...parameters: any[]) => {}),
-  error: vi.fn((message: string, ...parameters: any[]) => {}),
-  warn: vi.fn((message: string, ...parameters: any[]) => {}),
-  notice: vi.fn((message: string, ...parameters: any[]) => {}),
-  info: vi.fn((message: string, ...parameters: any[]) => {}),
-  debug: vi.fn((message: string, ...parameters: any[]) => {}),
-} as unknown as AnsiLogger;
+const NAME = 'TemplatePlugin';
+const MATTER_PORT = 6000;
+const MATTER_CREATE_ONLY = true;
 
 const mockConfig: TemplatePlatformConfig = {
   name: 'matterbridge-plugin-template',
@@ -85,59 +47,66 @@ const mockConfig: TemplatePlatformConfig = {
   unregisterOnShutdown: false,
 };
 
-// Mocked methods
-const addBridgedEndpoint = vi.fn(async (pluginName: string, device: MatterbridgeEndpoint) => {});
-const removeBridgedEndpoint = vi.fn(async (pluginName: string, device: MatterbridgeEndpoint) => {});
-const removeAllBridgedEndpoints = vi.fn(async (pluginName: string) => {});
-const registerVirtualDevice = vi.fn(async (name: string, type: 'light' | 'outlet' | 'switch' | 'mounted_switch', callback: () => Promise<void>) => {});
-
-// Mock the logger
-const loggerLogSpy = vi.spyOn(AnsiLogger.prototype, 'log').mockImplementation((level: string, message: string, ...parameters: any[]) => {});
+await setupTest(NAME, false);
 
 describe('Matterbridge Plugin Template', () => {
   let instance: TemplatePlatform;
+  let matterbridge: PlatformMatterbridge;
+
+  beforeAll(async () => {
+    await createTestEnvironment();
+    await createServerNode(MATTER_PORT);
+    if (!MATTER_CREATE_ONLY) await startServerNode();
+    matterbridge = getMatterbridge('bridge');
+  });
 
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  afterAll(() => {
+  afterEach(async () => {
+    await setDebug(false);
+  });
+
+  afterAll(async () => {
+    if (MATTER_CREATE_ONLY) await flushServerNode();
+    else await stopServerNode();
+    await destroyTestEnvironment();
     vi.restoreAllMocks();
   });
 
   it('should throw an error if matterbridge is not the required version', () => {
-    expect(() => new TemplatePlatform({ ...mockMatterbridge, matterbridgeVersion: '2.0.0' }, mockLog, mockConfig)).toThrow(
+    expect(() => new TemplatePlatform({ ...matterbridge, matterbridgeVersion: '2.0.0' }, log, mockConfig)).toThrow(
       'This plugin requires Matterbridge version >= "3.11.0". Please update Matterbridge from 2.0.0 to the latest version in the frontend.',
     );
   });
 
   it('should create an instance of the platform', async () => {
-    instance = (await import('../src/module.js')).default(mockMatterbridge, mockLog, mockConfig);
+    instance = initializePlugin(matterbridge, log, mockConfig);
     expect(instance).toBeInstanceOf(TemplatePlatform);
-    // @ts-expect-error Accessing private method for testing purposes
-    instance.setMatterNode(addBridgedEndpoint, removeBridgedEndpoint, removeAllBridgedEndpoints, registerVirtualDevice);
-    expect(instance.matterbridge).toBe(mockMatterbridge);
-    expect(instance.log).toBe(mockLog);
+    addMatterbridge(instance);
+    expect(instance.matterbridge).toBe(matterbridge);
+    expect(instance.log).toBe(log);
     expect(instance.config).toBe(mockConfig);
-    expect(mockLog.info).toHaveBeenCalledWith('Initializing platform matterbridge-plugin-template...');
+    expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Initializing platform matterbridge-plugin-template...');
   });
 
   it('should start with no devices selected', async () => {
     mockConfig.whiteList = ['No devices'];
     await instance.onStart('Vitest');
-    expect(mockLog.info).toHaveBeenCalledWith('Starting platform matterbridge-plugin-template with reason: Vitest...');
+    expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Starting platform matterbridge-plugin-template with reason: Vitest...');
     await instance.onStart();
-    expect(mockLog.info).toHaveBeenCalledWith('Starting platform matterbridge-plugin-template with reason: no reason provided...');
-    expect(addBridgedEndpoint).not.toHaveBeenCalled();
+    expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Starting platform matterbridge-plugin-template with reason: no reason provided...');
+    expect(instance.getDevices()).toHaveLength(0);
   });
 
   it('should start', async () => {
     mockConfig.whiteList = [];
     await instance.onStart('Vitest');
-    expect(mockLog.info).toHaveBeenCalledWith('Starting platform matterbridge-plugin-template with reason: Vitest...');
+    expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Starting platform matterbridge-plugin-template with reason: Vitest...');
     await instance.onStart();
-    expect(mockLog.info).toHaveBeenCalledWith('Starting platform matterbridge-plugin-template with reason: no reason provided...');
-    expect(addBridgedEndpoint).toHaveBeenCalledTimes(2);
+    expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Starting platform matterbridge-plugin-template with reason: no reason provided...');
+    expect(instance.getDevices()).toHaveLength(2);
   });
 
   it('should call the command subscribe handlers', async () => {
@@ -148,9 +117,8 @@ describe('Matterbridge Plugin Template', () => {
         expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Command on called on cluster onOff');
         expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Command off called on cluster onOff');
 
-        const context = { fabric: undefined } as ActionContext;
-        device.emitCommand(OnOff, 'on', {}, context);
-        device.emitCommand(OnOff, 'off', {}, context);
+        await device.invokeBehaviorCommand(OnOff, 'on');
+        await device.invokeBehaviorCommand(OnOff, 'off');
         expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Command on executed on cluster onOff');
         expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Command off executed on cluster onOff');
       }
@@ -176,25 +144,25 @@ describe('Matterbridge Plugin Template', () => {
 
   it('should configure', async () => {
     await instance.onConfigure();
-    expect(mockLog.info).toHaveBeenCalledWith('Configuring platform matterbridge-plugin-template...');
-    expect(mockLog.info).toHaveBeenCalledWith(expect.stringContaining('Configuring device'));
+    expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Configuring platform matterbridge-plugin-template...');
+    expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, expect.stringContaining('Configuring device'));
   });
 
   it('should change logger level', async () => {
     await instance.onChangeLoggerLevel(LogLevel.DEBUG);
-    expect(mockLog.info).toHaveBeenCalledWith('onChangeLoggerLevel called with: debug');
+    expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'onChangeLoggerLevel called with: debug');
   });
 
   it('should shutdown', async () => {
     await instance.onShutdown('Vitest');
-    expect(mockLog.info).toHaveBeenCalledWith('Shutting down platform matterbridge-plugin-template with reason: Vitest...');
-    expect(removeAllBridgedEndpoints).not.toHaveBeenCalled();
+    expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Shutting down platform matterbridge-plugin-template with reason: Vitest...');
+    expect(instance.getDevices()).toHaveLength(0);
 
     // Mock the unregisterOnShutdown behavior
     mockConfig.unregisterOnShutdown = true;
     await instance.onShutdown();
-    expect(mockLog.info).toHaveBeenCalledWith('Shutting down platform matterbridge-plugin-template with reason: no reason provided...');
-    expect(removeAllBridgedEndpoints).toHaveBeenCalled();
+    expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Shutting down platform matterbridge-plugin-template with reason: no reason provided...');
+    expect(instance.getDevices()).toHaveLength(0);
     mockConfig.unregisterOnShutdown = false;
   });
 });

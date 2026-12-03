@@ -35,6 +35,7 @@ If you like this project and find it useful, please consider giving it a star on
 
 ### Changed
 
+- [test]: Move the Vitest setup to the consolidated `matterbridge/test-utils/vitest` helpers.
 - [package]: Bump `node-ansi-logger` to v.3.3.3.
 - [package]: Bump `node-persist-manager` to v.2.1.3.
 - [package]: Bump `oxfmt` to v.0.80.0.
