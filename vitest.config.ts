@@ -9,7 +9,7 @@ export default defineConfig({
   envDir: false,
   test: {
     include: ['**/vitest/**/*.{spec,test}.{ts,mts,cts}'],
-    exclude: ['**/.cache/', '**/build/', '**/coverage/', '**/dist/', '**/node_modules/', '**/out/', '**/screenshots/', '**/scripts/', '**/temp/', '**/tmp/'],
+    exclude: ['**/.cache/', '**/build/', '**/coverage/', '**/dist/', '**/node_modules/', '**/out/', '**/screenshots/', '**/scripts/', '**/temp/', '**/tmp/', '**/apps/'],
     globals: true,
     clearMocks: false,
     restoreMocks: false,
@@ -22,7 +22,7 @@ export default defineConfig({
       reportsDirectory: 'coverage/vitest',
       reporter: ['lcov', 'text', 'json'],
       include: ['**/src/**/*.{ts,mts,cts}'],
-      exclude: ['**/.cache/', '**/build/', '**/coverage/', '**/dist/', '**/node_modules/', '**/out/', '**/screenshots/', '**/scripts/', '**/temp/', '**/tmp/'],
+      exclude: ['**/.cache/', '**/build/', '**/coverage/', '**/dist/', '**/node_modules/', '**/out/', '**/screenshots/', '**/scripts/', '**/temp/', '**/tmp/', '**/apps/'],
     },
   },
 });

@@ -59,6 +59,8 @@
   "files": [
     "bin",
     "dist",
+    "apps/frontend/build",
+    "apps/frontend/package.json",
     "npm-shrinkwrap.json",
     "CHANGELOG.md",
     "*.config.json",
@@ -71,12 +73,18 @@
     "git": true,
     "version": true,
     "publish": true,
+    "frontend": true,
     "chip": true,
     "coverage": {
       "lines": 100,
       "functions": 100,
       "branches": 100,
       "statements": 100
+    },
+    "ignore": {
+      "vitest": [
+        "**/apps/"
+      ]
     }
   },
   "scripts": {
@@ -137,6 +145,7 @@
   "devDependencies": {
     "@types/node": "26.6.11",
     "@vitest/coverage-v8": "5.1.2",
+    "jsdom": "31.0.1",
     "oxfmt": "0.81.0",
     "oxlint": "1.96.0",
     "oxlint-tsgolint": "7.0.2009",

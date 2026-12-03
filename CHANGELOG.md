@@ -33,6 +33,10 @@ If you like this project and find it useful, please consider giving it a star on
 
 ## [2.2.2] - Dev branch
 
+### Added
+
+- [frontend]: Add the `apps/frontend` Vite / React frontend from the `mb-run` template.
+
 ### Changed
 
 - [test]: Move the Vitest setup to the consolidated `matterbridge/test-utils/vitest` helpers.
@@ -51,7 +55,7 @@ If you like this project and find it useful, please consider giving it a star on
 - [vscode]: Update `.vscode/settings.json` to v.1.0.21.
 - [config]: Update `SHARED-AGENTS.md` to v.1.0.0.
 - [styleguide]: Update `STYLEGUIDE.md` to v.1.1.1.
-- [scripts]: Update `scripts/run-chip-test.mjs`.
+- [scripts]: Update `scripts/run-chip-test.mjs` to v.1.5.0.
 - [package]: Upgrade package.
 - [scripts]: Remove `scripts/run-chip-tests.mjs`.
 - [package]: Bump `@types/node` to v.26.6.11.
@@ -60,9 +64,20 @@ If you like this project and find it useful, please consider giving it a star on
 - [config]: Remove `.github/agents/matterbridge.agent.md`.
 - [config]: Update `.oxlintrc.json` to v.1.2.1.
 - [agents]: Update `AGENTS.md` to v.1.0.13.
-- [scripts]: Update `scripts/prepublish-clean.mjs`.
+- [scripts]: Update `scripts/prepublish-clean.mjs` to v.2.2.1.
 - [config]: Add `.github/agents/matterbridge-no-delegate.agent.md` v.1.0.0.
 - [config]: Add `.github/agents/matterbridge-orchestrator.agent.md` v.1.0.1.
+- [package]: Add `jsdom` v.31.0.1.
+- [package]: Add `@emotion/react` v.11.14.0.
+- [package]: Add `@emotion/styled` v.11.14.1.
+- [package]: Add `@mui/icons-material` v.9.6.0.
+- [package]: Add `@mui/material` v.9.6.0.
+- [package]: Add `react` v.19.3.1.
+- [package]: Add `react-dom` v.19.3.1.
+- [package]: Add `@types/react` v.19.3.3.
+- [package]: Add `@types/react-dom` v.19.3.0.
+- [package]: Add `@vitejs/plugin-react` v.6.3.1.
+- [package]: Add `vite` v.8.4.1.
 
 <a href="https://www.buymeacoffee.com/luligugithub"><img src="https://matterbridge.io/assets/bmc-button.svg" alt="Buy me a coffee" width="80"></a>
 
