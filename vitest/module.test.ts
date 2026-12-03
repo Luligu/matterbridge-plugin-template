@@ -112,10 +112,10 @@ describe('Matterbridge Plugin Template', () => {
   it('should call the command subscribe handlers', async () => {
     for (const device of instance.getDevices()) {
       if (device.hasClusterServer(OnOff)) {
-        await device.executeCommandHandler('on', {}, 'onOff', {} as any, device);
-        await device.executeCommandHandler('off', {}, 'onOff', {} as any, device);
-        expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Command on called on cluster onOff');
-        expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Command off called on cluster onOff');
+        await device.executeCommandHandler('on', {}, 'onOff', { onOff: false } as any, device);
+        await device.executeCommandHandler('off', {}, 'onOff', { onOff: true } as any, device);
+        expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Command on called on cluster onOff with onOff false');
+        expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Command off called on cluster onOff with onOff true');
 
         await device.invokeBehaviorCommand(OnOff, 'on');
         await device.invokeBehaviorCommand(OnOff, 'off');
@@ -123,6 +123,17 @@ describe('Matterbridge Plugin Template', () => {
         expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, 'Command off executed on cluster onOff with onOff false');
       }
       if (device.hasClusterServer(Thermostat)) {
+        await device.executeCommandHandler(
+          'setpointRaiseLower',
+          { mode: Thermostat.SetpointRaiseLowerMode.Both, amount: 10 },
+          'thermostat',
+          { systemMode: Thermostat.SystemMode.Auto, occupiedHeatingSetpoint: 21, occupiedCoolingSetpoint: 25 } as any,
+          device,
+        );
+        expect(loggerLogSpy).toHaveBeenCalledWith(
+          LogLevel.INFO,
+          'Command setpointRaiseLower called on cluster thermostat with systemMode 1, occupiedHeatingSetpoint 21 and occupiedCoolingSetpoint 25',
+        );
         await device.invokeBehaviorCommand(Thermostat, 'setpointRaiseLower', { mode: Thermostat.SetpointRaiseLowerMode.Both, amount: 10 });
         expect(loggerLogSpy).toHaveBeenCalledWith(LogLevel.INFO, expect.stringContaining('Command setpointRaiseLower executed on cluster thermostat with systemMode '));
 

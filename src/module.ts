@@ -139,11 +139,11 @@ export class TemplatePlatform extends MatterbridgeDynamicPlatform {
       .addRequiredClusters() // This will add both server and client clusters that are required by the device.
       .addCommandHandler('on', (data) => {
         // This is called before any validation and state updates are applied. You can use this to intercept commands early.
-        outlet.log.info(`Command ${data.command} called on cluster ${data.cluster}`);
+        outlet.log.info(`Command ${data.command} called on cluster ${data.cluster} with onOff ${data.attributes.onOff}`);
       })
       .addCommandHandler('off', (data) => {
         // This is called before any validation and state updates are applied. You can use this to intercept commands early.
-        outlet.log.info(`Command ${data.command} called on cluster ${data.cluster}`);
+        outlet.log.info(`Command ${data.command} called on cluster ${data.cluster} with onOff ${data.attributes.onOff}`);
       })
       .subscribeCommand(OnOff, 'on', (data) => {
         // This is called after the command has been validated and state updates have been applied. You can use this to react to the command execution.
@@ -181,6 +181,17 @@ export class TemplatePlatform extends MatterbridgeDynamicPlatform {
       // defaults, so the heating/cooling limits satisfy the Matter spec minimum of 7 °C for MinHeatSetpointLimit.
       .createDefaultThermostatClusterServer(23, 21, 25, 2.5, 7, 30, 16, 35)
       .addRequiredClusters() // This will add both server and client clusters that are required by the device.
+      .addCommandHandler('setpointRaiseLower', (data) => {
+        // This is called before any validation and state updates are applied. You can use this to intercept commands early.
+        thermo.log.info(
+          `Command ${data.command} called on cluster ${data.cluster} with systemMode ${data.attributes.systemMode}, occupiedHeatingSetpoint ${data.attributes.occupiedHeatingSetpoint} and occupiedCoolingSetpoint ${data.attributes.occupiedCoolingSetpoint}`,
+        );
+      })
+      .subscribeCommand(Thermostat, 'setpointRaiseLower', (data) => {
+        thermo.log.info(
+          `Command ${data.command} executed on cluster ${data.cluster} with systemMode ${data.attributes.systemMode}, occupiedHeatingSetpoint ${data.attributes.occupiedHeatingSetpoint} and occupiedCoolingSetpoint ${data.attributes.occupiedCoolingSetpoint}`,
+        );
+      })
       .subscribeAttribute(Thermostat, 'systemMode', (newValue: Thermostat.SystemMode, oldValue: Thermostat.SystemMode, context: ActionContext) => {
         thermo.log.info(`Attribute systemMode changed ${context.fabric === undefined ? 'offline' : 'online'} from ${oldValue} to ${newValue}`);
       })
@@ -189,11 +200,6 @@ export class TemplatePlatform extends MatterbridgeDynamicPlatform {
       })
       .subscribeAttribute(Thermostat, 'occupiedHeatingSetpoint', (newValue: number, oldValue: number, context: ActionContext) => {
         thermo.log.info(`Attribute occupiedHeatingSetpoint changed ${context.fabric === undefined ? 'offline' : 'online'} from ${oldValue} to ${newValue}`);
-      })
-      .subscribeCommand(Thermostat, 'setpointRaiseLower', (data) => {
-        thermo.log.info(
-          `Command ${data.command} executed on cluster ${data.cluster} with systemMode ${data.attributes.systemMode}, occupiedHeatingSetpoint ${data.attributes.occupiedHeatingSetpoint} and occupiedCoolingSetpoint ${data.attributes.occupiedCoolingSetpoint}`,
-        );
       });
 
     // Set the selectDevice for the thermostat we created. This is used to link the device with the select in the frontend.
