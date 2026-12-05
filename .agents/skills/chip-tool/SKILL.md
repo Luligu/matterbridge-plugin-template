@@ -7,17 +7,40 @@ description: Pair or unpair Matterbridge, reset the local CHIP Tool controller s
 
 ## Execution requirements
 
-Run every command in this workflow outside the sandbox with network access enabled, including preflight, the selected action, and verification. The environment must be able to reach the Matterbridge frontend and support local Matter discovery and traffic. The user’s request to run this skill authorizes requesting outside-sandbox execution for the requested workflow. In Codex, use `sandbox_permissions: "require_escalated"` with a justification on the first preflight command and every subsequent shell tool call. Submit the tool request directly. The platform’s approval review still applies. If approval or network access is unavailable, stop and report the blocker.
+Run every command in this workflow outside the sandbox with network access enabled, including preflight, the selected action, and verification. The environment must be able to reach the Matterbridge frontend and support local Matter discovery and traffic. The user’s request to run this skill authorizes requesting outside-sandbox execution for the requested workflow.
+
+In Codex, use `sandbox_permissions: "require_escalated"` with a justification on the first preflight command and every subsequent shell tool call. Submit the tool request directly. The platform’s approval review still applies. If approval or network access is unavailable, stop and report the blocker.
+
+In GitHub Copilot (CLI and app), a command sandbox may block mDNS (multicast UDP 5353) and local Matter traffic, so commissioning and discovery fail inside it. Do not work around this: if a command fails with discovery, timeout or network errors, or the sandbox is on, request execution outside the sandbox for that command and ask the user to approve it. In the Copilot app, the user can turn the command sandbox off for the session; otherwise approve each command outside the sandbox when prompted. If it cannot be granted, stop and report the blocker.
+
+In the GitHub Copilot Chat extension for VS Code, pass the request on the terminal tool call itself: call `run_in_terminal` with `requestUnsandboxedExecution: true` and a short `requestUnsandboxedExecutionReason` such as "chip-tool needs mDNS and local network access to reach Matterbridge". Do this on every command of the workflow, starting with the first preflight command, and let the user approve the confirmation prompt. Do not retry the command inside the sandbox.
+
+## Matterbridge frontend
+
+The Matterbridge frontend is served at `http://localhost:8283` or `http://[::1]:8283` (default port `8283`, unless Matterbridge was started with a different `--frontend` port). Use whichever address is reachable for the preflight checks and the `/api/matter` and `/api/settings` requests.
 
 ## Preflight
 
-1. Work from the current repository root. Resolve `chip-tool` on PATH with `command -v chip-tool` in a POSIX shell or `Get-Command chip-tool -CommandType Application` in PowerShell.
-2. Use the absolute path to the repository's `./temp` as the storage directory. Create it if missing (`mkdir -p ./temp` in a POSIX shell or `New-Item -ItemType Directory -Force -Path ./temp` in PowerShell). Resolve its location before proceeding and stop if it points outside the repository. Use this same path in every CHIP Tool command.
-3. Collect and report a preflight summary before prompting for or executing an action.
-   - **CHIP Tool** — Report whether `chip-tool` is available on PATH.
-   - **Controller storage in `./temp`** — Report present or absent using the storage filenames under **Unpair**. Inspect the directory directly. CHIP Tool commands that initialize the controller can create storage, and existing files alone do not establish a pairing.
-   - **Matterbridge** — Check the selected profile in the frontend or use the read-only `/api/matter` request under **Pair**. Report whether the node is commissionable (its commissioning window is open) and whether it is already paired to a Matter fabric (the `commissioned` flag). Both can be true. Report any status you cannot verify as unknown. Only the **Pair** action may open the window.
-   - **File logging** — Query `/api/settings` on the selected Matterbridge frontend using the same authenticated WebSocket connection as for `/api/matter`, with a fresh request ID and empty `params`. Read `matterbridgeInformation.profile`, `fileLogger` for `matterbridge.log`, and `matterFileLogger` for `matter.log`. Report each logger as enabled, disabled, or unknown. Use `matterbridgeInformation.matterbridgeDirectory` as the log directory when returned. Otherwise look under `~/.matterbridge` for the default profile or check `~/.matterbridge/PROFILE` and `~/.matterbridge/profiles/PROFILE` for a named profile. Report whether each file is present and readable on the Matterbridge host. An existing file may be from an earlier run. If settings or filesystem access are unavailable, report the affected checks as unknown and continue. Leave logging settings unchanged.
+1. From the repository root, run the preflight script outside the sandbox. It needs no dependencies and prints one JSON object:
+
+   ```sh
+   node .agents/skills/chip-tool/scripts/preflight.mjs
+   ```
+
+   Options: `--port 8283` (frontend port), `--password ''` (frontend password, empty by default), `--storage ./temp` (controller storage), `--timeout 5000` (ms per request). It creates `./temp` if missing, logs in to the frontend with the password and queries `/api/settings`, `/api/plugins`, `/api/devices` and `/api/matter` over the WebSocket. It never prints pairing codes and never starts CHIP Tool.
+
+2. Read `status` and act on it:
+
+   | `status`       | Meaning                                                                               | Next step                                                          |
+   | -------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+   | `NO_CHIP_TOOL` | `chip-tool` is not on PATH                                                            | Report it and stop                                                 |
+   | `NOT_RUNNING`  | The Matterbridge frontend is not reachable                                            | Report it. Ask the user to start Matterbridge or give the port     |
+   | `RUNNING`      | The frontend is reachable, but no server node is paired to this CHIP Tool controller  | Only **Pair** or **Reset** can run                                 |
+   | `READY`        | `./temp` holds controller storage and a server node has a CHIP Tool fabric (`0xFFF1`) | **Command**, **Read**, **Write**, **Unpair** and **Reset** can run |
+
+   The other fields: `chipTool` (path), `storage` (`directory`, `present`, `files`), `frontend` (base URL), `settings` (`profile`, `bridgeMode`, `matterbridgeDirectory`, `fileLogger`, `matterFileLogger`, and `matterbridgeLog` / `matterLog` with `path` and `readable`), `plugins`, `devices` (`plugin`, `deviceName`, `serialNumber`, `endpoint`, `deviceType`), `matter` (one entry per server node: `id`, `commissioned`, `windowOpen`, `chipToolFabric`, `fabrics`) and `errors`. Use `devices[].endpoint` as `ENDPOINT` and `storage.directory` as `STORAGE`.
+
+3. Report a short summary from the JSON: status, profile, devices with their endpoints, pairing state and file logging. Leave logging settings unchanged.
 4. If CHIP Tool is unavailable, stop after reporting the summary. Otherwise ask the user to choose **pair**, **unpair**, **reset**, **command**, **read**, or **write**. If they already specified the action, use it. Run **Pair**, **Unpair**, or **Reset** only when explicitly requested. Device commands and attribute reads and writes use the existing CHIP Tool fabric. Identify the target Matterbridge profile and node. The examples below use node ID `1` and the default CHIP Tool commissioner (`alpha`). For existing pairings, match the node ID and commissioner originally used. If the target is ambiguous, ask before mutating it. In the command examples, `NODE_ID` and `STORAGE` are shell variables holding the selected values. For a non-default commissioner, pass its `--commissioner-name` on every relevant command.
 
 ## Pair

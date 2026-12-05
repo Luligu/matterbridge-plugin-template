@@ -98,7 +98,16 @@ export class TemplatePlatform extends MatterbridgeDynamicPlatform {
       }
       if (device.id === 'thermo1') {
         // Set the thermostat to heat mode by default with setCluster or setAttribute methods. Prefer setting the cluster when more attributes need to be updated.
-        await device.setCluster(Thermostat, { systemMode: Thermostat.SystemMode.Heat }, this.log); // this.log is optional, but it is useful to log the attribute changes.
+        await device.setCluster(
+          Thermostat,
+          {
+            localTemperature: 1800,
+            systemMode: Thermostat.SystemMode.Heat,
+            thermostatRunningMode: Thermostat.ThermostatRunningMode.Heat,
+            thermostatRunningState: { heat: true },
+          },
+          this.log,
+        ); // this.log is optional, but it is useful to log the attribute changes.
         // await device.setAttribute(Thermostat, 'systemMode', Thermostat.SystemMode.Heat, this.log); // this.log is optional, but it is useful to log the attribute changes.
       }
     }
