@@ -176,11 +176,16 @@ Color Control uses bit 0 and its own stored `Options`. With an OnOff server pres
    chip-tool onoff read on-off 1 4 --storage-directory "$PWD/temp"
    ```
 
-   To read all the attributes of a cluster, including the global ones such as `FeatureMap` and `ClusterRevision`, use `read-by-id` with the wildcard attribute ID `0xFFFFFFFF`. Pass a comma-separated list such as `0,0xFFFC,0xFFFD` for selected attributes, and the endpoint `0xFFFF` for every endpoint that has the cluster. Use `any read-by-id` with the cluster ID when you know only the number:
+   To read all the attributes of a cluster, including the global ones such as `FeatureMap` and `ClusterRevision`, use `read-by-id` with the wildcard attribute ID `0xFFFFFFFF`. Use the endpoint `0xFFFF` for every endpoint that has the cluster: endpoints without it are skipped. Use `any read-by-id` with the cluster ID when you know only the number. Cluster, attribute and endpoint IDs accept comma-separated lists such as `0,0xFFFC,0xFFFD`, with these rules:
+   - Only one of the three can be a list. Two lists in the same command fail with `CHIP Error 0x0000002F: Invalid argument`, so run one command per list instead. A list combined with a wildcard is fine.
+   - Every listed path is read. If one doesn't exist, for example a cluster missing on a listed endpoint, CHIP Tool prints the other values but fails with `UNSUPPORTED_CLUSTER` and exit code `1`. Prefer the `0xFFFF` wildcard to a list of endpoints.
 
    ```sh
    chip-tool onoff read-by-id 0xFFFFFFFF 1 4 --storage-directory "$PWD/temp"
+   chip-tool onoff read-by-id 0,0xFFFC,0xFFFD 1 4 --storage-directory "$PWD/temp"
+   chip-tool onoff read-by-id 0,0xFFFD 1 0xFFFF --storage-directory "$PWD/temp"
    chip-tool any read-by-id 0x0201 0xFFFFFFFF 1 5 --storage-directory "$PWD/temp"
+   chip-tool any read-by-id 0x0006,0x0201 0xFFFD 1 0xFFFF --storage-directory "$PWD/temp"
    ```
 
    The full CHIP Tool log is long, mostly discovery and session lines. The decoded values are on the `[TOO]` lines. To keep only those, without the color codes, pipe any command through this filter in a POSIX shell:
