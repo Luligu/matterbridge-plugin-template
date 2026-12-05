@@ -59,7 +59,7 @@ If you like this project and find it useful, please consider giving it a star on
 - [codex]: Update `.codex/rules/default.rules` to v.1.0.8.
 - [workflows]: Update `.github/workflows/chip-tests.yml` to v.1.0.1.
 - [vscode]: Update `.vscode/extensions.json` to v.1.0.6.
-- [vscode]: Update `.vscode/settings.json` to v.1.0.21.
+- [vscode]: Update `.vscode/settings.json` to v.1.0.22.
 - [config]: Update `SHARED-AGENTS.md` to v.1.0.1.
 - [styleguide]: Update `STYLEGUIDE.md` to v.1.1.1.
 - [scripts]: Update `scripts/run-chip-test.mjs` to v.1.5.0.
