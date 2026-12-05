@@ -176,7 +176,22 @@ Color Control uses bit 0 and its own stored `Options`. With an OnOff server pres
    chip-tool onoff read on-off 1 4 --storage-directory "$PWD/temp"
    ```
 
-3. Check the CHIP Tool exit status and the returned attribute value for that endpoint. Report the value, including units if applicable, or the read failure.
+   To read all the attributes of a cluster, including the global ones such as `FeatureMap` and `ClusterRevision`, use `read-by-id` with the wildcard attribute ID `0xFFFFFFFF`. Pass a comma-separated list such as `0,0xFFFC,0xFFFD` for selected attributes, and the endpoint `0xFFFF` for every endpoint that has the cluster. Use `any read-by-id` with the cluster ID when you know only the number:
+
+   ```sh
+   chip-tool onoff read-by-id 0xFFFFFFFF 1 4 --storage-directory "$PWD/temp"
+   chip-tool any read-by-id 0x0201 0xFFFFFFFF 1 5 --storage-directory "$PWD/temp"
+   ```
+
+   The full CHIP Tool log is long, mostly discovery and session lines. The decoded values are on the `[TOO]` lines. To keep only those, without the color codes, pipe any command through this filter in a POSIX shell:
+
+   ```sh
+   chip-tool onoff read-by-id 0xFFFFFFFF 1 4 --storage-directory "$PWD/temp" 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | grep '\[TOO\]' | sed 's/^.*\[TOO\] //'
+   ```
+
+   In PowerShell, use `2>&1 | ForEach-Object { "$_" -replace '\x1b\[[0-9;]*m', '' } | Select-String '\[TOO\] (.*)' | ForEach-Object { $_.Matches[0].Groups[1].Value }`. The pipeline hides CHIP Tool's exit status and errors, so run the command unfiltered when it fails or the output is empty.
+
+3. Check the CHIP Tool exit status and the returned attribute values for that endpoint. Report each value, including units if applicable, or the read failure.
 
 ## Write
 
