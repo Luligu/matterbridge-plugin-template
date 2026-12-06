@@ -86,7 +86,8 @@ If you like this project and find it useful, please consider giving it a star on
 - [package]: Add `@vitejs/plugin-react` v.6.3.1.
 - [package]: Add `vite` v.8.4.1.
 - [agents]: Update `.agents/README.md` to v.1.0.7.
-- [agents]: Add `.agents/skills/chip-tool/SKILL.md`, `.claude/skills/chip-tool/SKILL.md` and `.github/skills/chip-tool/SKILL.md` v.1.0.0.
+- [agents]: Update `.agents/skills/chip-tool/SKILL.md` to v.1.0.0.
+- [agents]: Update `.agents/skills/chip-tool/scripts/preflight.mjs`.
 
 <a href="https://www.buymeacoffee.com/luligugithub"><img src="https://matterbridge.io/assets/bmc-button.svg" alt="Buy me a coffee" width="80"></a>
 
