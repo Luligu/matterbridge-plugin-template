@@ -33,6 +33,10 @@ If you like this project and find it useful, please consider giving it a star on
 
 ## [3.0.0] - Dev branch
 
+### Breaking changes
+
+- [matterbridge]: Require Matterbridge v.3.11.7 in the plugin version check.
+
 ### Added
 
 - [frontend]: Add the `apps/frontend` Vite / React frontend from the `mb-run` template.
@@ -44,8 +48,7 @@ If you like this project and find it useful, please consider giving it a star on
 
 ### Changed
 
-- [matterbridge]: Require Matterbridge v.3.11.6 in the plugin version check.
-- [workflow]: Set `automator.workflow` to `dev`, so the publish workflows build against the matterbridge `dev` branch.
+- [workflow]: Remove `automator.workflow`, so the build and publish workflows use the matterbridge `main` branch.
 - [test]: Move the Vitest setup to the consolidated `matterbridge/test-utils/vitest` helpers.
 - [package]: Bump `node-ansi-logger` to v.3.3.3.
 - [package]: Bump `node-persist-manager` to v.2.1.3.
