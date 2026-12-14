@@ -52,32 +52,32 @@ If you like this project and find it useful, please consider giving it a star on
 - [test]: Move the Vitest setup to the consolidated `matterbridge/test-utils/vitest` helpers.
 - [package]: Bump `node-ansi-logger` to v.3.3.3.
 - [package]: Bump `node-persist-manager` to v.2.1.3.
-- [package]: Bump `oxfmt` to v.0.81.0.
-- [package]: Bump `oxlint` to v.1.96.0.
+- [package]: Bump `oxfmt` to v.0.82.0.
+- [package]: Bump `oxlint` to v.1.97.0.
 - [package]: Bump `oxlint-tsgolint` to v.7.0.2009.
-- [agents]: Update `.agents/rules/chip-tests.instructions.md`, `.claude/rules/chip-tests/chip-tests.instructions.md` and `.github/instructions/chip-tests/chip-tests.instructions.md` to v.1.0.1.
+- [agents]: Update `.agents/rules/chip-tests.instructions.md`, `.claude/rules/chip-tests/chip-tests.instructions.md` and `.github/instructions/chip-tests/chip-tests.instructions.md` to v.1.0.2.
 - [agents]: Update `.antigravity/settings.json` to v.1.0.6.
 - [agents]: Update `.claude/settings.json` to v.1.0.12.
-- [codex]: Update `.codex/config.toml` to v.1.0.8.
+- [codex]: Update `.codex/config.toml` to v.1.0.9.
 - [codex]: Update `.codex/rules/default.rules` to v.1.0.8.
 - [workflows]: Update `.github/workflows/chip-tests.yml` to v.1.0.1.
 - [vscode]: Update `.vscode/extensions.json` to v.1.0.6.
 - [vscode]: Update `.vscode/settings.json` to v.1.0.22.
-- [config]: Update `SHARED-AGENTS.md` to v.1.0.1.
-- [styleguide]: Update `STYLEGUIDE.md` to v.1.1.1.
-- [scripts]: Update `scripts/run-chip-test.mjs` to v.1.5.0.
+- [config]: Update `SHARED-AGENTS.md` to v.1.0.2.
+- [styleguide]: Update `STYLEGUIDE.md` to v.1.2.0.
+- [scripts]: Update `scripts/run-chip-test.mjs` to v.1.6.0.
 - [package]: Upgrade package.
 - [scripts]: Remove `scripts/run-chip-tests.mjs`.
-- [package]: Bump `@types/node` to v.26.6.11.
+- [package]: Bump `@types/node` to v.26.6.12.
 - [package]: Bump `@vitest/coverage-v8` to v.5.1.2.
 - [package]: Bump `vitest` to v.5.1.2.
 - [config]: Remove `.github/agents/matterbridge.agent.md`.
 - [config]: Update `.oxlintrc.json` to v.1.2.1.
-- [agents]: Update `AGENTS.md` to v.1.0.14.
+- [agents]: Update `AGENTS.md` to v.1.0.16.
 - [scripts]: Update `scripts/prepublish-clean.mjs` to v.2.2.1.
 - [config]: Add `.github/agents/matterbridge-no-delegate.agent.md` v.1.0.0.
 - [config]: Add `.github/agents/matterbridge-orchestrator.agent.md` v.1.0.1.
-- [package]: Add `jsdom` v.31.0.1.
+- [package]: Bump `jsdom` to v.31.3.0.
 - [package]: Add `@emotion/react` v.11.14.0.
 - [package]: Add `@emotion/styled` v.11.14.1.
 - [package]: Add `@mui/icons-material` v.9.6.0.
@@ -88,7 +88,7 @@ If you like this project and find it useful, please consider giving it a star on
 - [package]: Add `@types/react-dom` v.19.3.0.
 - [package]: Add `@vitejs/plugin-react` v.6.3.1.
 - [package]: Add `vite` v.8.4.1.
-- [agents]: Update `.agents/README.md` to v.1.0.7.
+- [agents]: Update `.agents/README.md` to v.1.0.8.
 - [agents]: Update `.agents/skills/chip-tool/SKILL.md` to v.1.0.0.
 - [agents]: Update `.agents/skills/chip-tool/scripts/preflight.mjs`.
 
