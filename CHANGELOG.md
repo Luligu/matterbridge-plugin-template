@@ -52,9 +52,9 @@ If you like this project and find it useful, please consider giving it a star on
 - [test]: Move the Vitest setup to the consolidated `matterbridge/test-utils/vitest` helpers.
 - [package]: Bump `node-ansi-logger` to v.3.3.3.
 - [package]: Bump `node-persist-manager` to v.2.1.3.
-- [package]: Bump `oxfmt` to v.0.82.0.
-- [package]: Bump `oxlint` to v.1.97.0.
-- [package]: Bump `oxlint-tsgolint` to v.7.0.2009.
+- [package]: Bump `oxfmt` to v.0.83.0.
+- [package]: Bump `oxlint` to v.1.98.0.
+- [package]: Bump `oxlint-tsgolint` to v.7.1.2000.
 - [agents]: Update `.agents/rules/chip-tests.instructions.md`, `.claude/rules/chip-tests/chip-tests.instructions.md` and `.github/instructions/chip-tests/chip-tests.instructions.md` to v.1.0.2.
 - [agents]: Update `.antigravity/settings.json` to v.1.0.6.
 - [agents]: Update `.claude/settings.json` to v.1.0.12.
@@ -91,6 +91,7 @@ If you like this project and find it useful, please consider giving it a star on
 - [agents]: Update `.agents/README.md` to v.1.0.8.
 - [agents]: Update `.agents/skills/chip-tool/SKILL.md` to v.1.0.0.
 - [agents]: Update `.agents/skills/chip-tool/scripts/preflight.mjs`.
+- [package]: Bump `typescript` to v.7.1.2.
 
 <a href="https://www.buymeacoffee.com/luligugithub"><img src="https://matterbridge.io/assets/bmc-button.svg" alt="Buy me a coffee" width="80"></a>
 
