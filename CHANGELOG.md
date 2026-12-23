@@ -86,8 +86,8 @@ If you like this project and find it useful, please consider giving it a star on
 - [package]: Add `react-dom` v.19.3.1.
 - [package]: Add `@types/react` v.19.3.4.
 - [package]: Add `@types/react-dom` v.19.3.0.
-- [package]: Add `@vitejs/plugin-react` v.6.3.1.
-- [package]: Add `vite` v.8.4.4.
+- [package]: Add `@vitejs/plugin-react` v.6.4.0.
+- [package]: Add `vite` v.8.4.5.
 - [agents]: Update `.agents/README.md` to v.1.0.8.
 - [agents]: Update `.agents/skills/chip-tool/SKILL.md` to v.1.0.0.
 - [agents]: Update `.agents/skills/chip-tool/scripts/preflight.mjs`.
