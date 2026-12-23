@@ -31,7 +31,7 @@ If you like this project and find it useful, please consider giving it a star on
 
 ---
 
-## [3.0.0] - Dev branch
+## [3.0.0] - 2026-12-23
 
 ### Breaking changes
 
